@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Académico Digital como Networker</title>
+    
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons (CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Configuración Tailwind personalizada para el Tema Naranja -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#ea580c', // Naranja 600
+                        primaryDark: '#c2410c', // Naranja 700
+                        primaryLight: '#fff7ed', // Naranja 50
+                        accent: '#f97316', // Naranja 500
+                        textMain: '#374151', // Gray 700
+                        bgContent: '#f9fafb', // Gray 50
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* --- ESTILOS MOODLE-PROOF (Aislamiento y Reset) --- */
+        #ova-root {
+            font-family: 'Inter', sans-serif !important;
+            color: #374151 !important;
+            background-color: #f9fafb !important;
+            line-height: 1.6 !important;
+            /* Reset básico para evitar conflictos con estilos globales de LMS */
+            box-sizing: border-box;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        #ova-root * {
+            box-sizing: border-box;
+        }
+
+        /* --- Animaciones del Asistente --- */
+        
+        /* Onda expansiva (Pulse Ring) - Ahora en Cian/Azul para combinar con el robot */
+        @keyframes pulse-ring-anim {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.7); /* Cyan */
+            }
+            70% {
+                transform: scale(1.1);
+                box-shadow: 0 0 0 15px rgba(6, 182, 212, 0);
+            }
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(6, 182, 212, 0);
+            }
+        }
+
+        .pulse-ring {
+            animation: pulse-ring-anim 2s infinite cubic-bezier(0.66, 0, 0, 1);
+        }
+
+        /* Animación sutil de "flotación" para la cabeza */
+        @keyframes head-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .head-anim {
+            animation: head-float 4s ease-in-out infinite;
+        }
+
+        /* Brillo de ojos robot - Ajustado a Cyan Intenso */
+        @keyframes eye-glow {
+            0%, 100% { filter: drop-shadow(0 0 2px #22d3ee); opacity: 0.9; }
+            50% { filter: drop-shadow(0 0 6px #22d3ee); opacity: 1; }
+        }
+        
+        .robot-eye {
+            animation: eye-glow 3s infinite;
+        }
+
+        /* Ecualizador Visual */
+        .equalizer-bar {
+            width: 6px;
+            background-color: #f97316;
+            margin: 0 2px;
+            border-radius: 999px;
+            height: 10px;
+            transition: height 0.1s ease;
+        }
+
+        .eq-anim .equalizer-bar {
+            animation: equalize 0.5s infinite alternate;
+        }
+
+        .eq-anim .equalizer-bar:nth-child(1) { animation-delay: 0.1s; }
+        .eq-anim .equalizer-bar:nth-child(2) { animation-delay: 0.3s; }
+        .eq-anim .equalizer-bar:nth-child(3) { animation-delay: 0.5s; }
+        .eq-anim .equalizer-bar:nth-child(4) { animation-delay: 0.2s; }
+        .eq-anim .equalizer-bar:nth-child(5) { animation-delay: 0.4s; }
+
+        @keyframes equalize {
+            0% { height: 10px; }
+            100% { height: 25px; }
+        }
+
+        /* --- Utilidades Visuales --- */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(234, 88, 12, 0.1);
+        }
+
+        /* Scrollbar personalizado dentro del OVA */
+        #ova-root ::-webkit-scrollbar {
+            width: 8px;
+        }
+        #ova-root ::-webkit-scrollbar-track {
+            background: #fff7ed;
+        }
+        #ova-root ::-webkit-scrollbar-thumb {
+            background-color: #f97316;
+            border-radius: 4px;
+        }
+
+        /* Estilos de Botones de Navegación */
+        .nav-btn {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.1);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .nav-btn:hover::after {
+            opacity: 1;
+        }
+
+        /* Clases de utilidad forzadas con !important para override de LMS */
+        .force-hidden { display: none !important; }
+        .force-block { display: block !important; }
+        .force-flex { display: flex !important; }
+
+    </style>
+</head>
+<body>
+
+<!-- ENVOLTORIO PRINCIPAL (Moodle-Proof) -->
+<div id="ova-root" class="min-h-screen bg-bgContent flex flex-col relative overflow-hidden">
+
+    <!-- HEADER / NAVEGACIÓN -->
+    <header class="bg-primary shadow-lg sticky top-0 z-50 border-b border-primaryDark">
+        <div class="w-[95%] max-w-none mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo / Título -->
+                <div class="flex items-center flex-shrink-0 text-white mr-4">
+                    <i data-lucide="network" class="h-8 w-8 mr-2 text-white"></i>
+                    <span class="font-bold text-xl tracking-tight hidden sm:block">Académico Digital en Red</span>
+                    <span class="font-bold text-lg tracking-tight sm:hidden">Networker</span>
+                </div>
+
+                <!-- Menú Desktop -->
+                <nav class="hidden md:flex space-x-2" id="desktop-menu">
+                    <!-- Los botones se generan dinámicamente con JS -->
+                </nav>
+
+                <!-- Menú Móvil Botón -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-white hover:bg-primaryDark p-2 rounded-md focus:outline-none">
+                        <i data-lucide="menu" class="h-6 w-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú Móvil Panel -->
+        <div id="mobile-menu" class="md:hidden hidden bg-primaryDark border-t border-orange-500">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3" id="mobile-menu-items">
+                <!-- Items generados por JS -->
+            </div>
+        </div>
+    </header>
+
+    <!-- GRID PRINCIPAL -->
+    <main class="flex-grow w-[95%] max-w-none mx-auto p-4 sm:p-6 lg:p-8 flex flex-col lg:flex-row gap-6">
+        
+        <!-- SIDEBAR: ASISTENTE VIRTUAL -->
+        <aside class="w-full lg:w-1/4 flex-shrink-0">
+            <div class="glass-panel rounded-2xl p-6 shadow-xl sticky top-24 border-t-4 border-accent flex flex-col items-center text-center bg-white">
+                
+                <div class="relative mb-4 group cursor-pointer w-32 h-32">
+                    <!-- Contenedor para la animación de pulso -->
+                    <div id="avatar-ring" class="absolute inset-0 rounded-full"></div>
+                    
+                    <!-- AVATAR ROBOT HUMANOIDE (High-Tech White/Cyan) -->
+                    <svg viewBox="0 0 200 200" class="w-full h-full rounded-full border-4 border-white shadow-md relative z-10 bg-slate-50 overflow-hidden">
+                        <defs>
+                            <!-- Piel Sintética / Carcasa Blanca -->
+                            <linearGradient id="whiteShellGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#e2e8f0;stop-opacity:1" />
+                            </linearGradient>
+                            
+                            <!-- Sombras Suaves Metálicas -->
+                            <linearGradient id="metalShadow" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#cbd5e1;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#94a3b8;stop-opacity:1" />
+                            </linearGradient>
+
+                            <!-- Glow Azul Cian -->
+                            <filter id="cyanGlow" x="-50%" y="-50%" width="200%" height="200%">
+                                <feGaussianBlur in="SourceGraphic" stdDeviation="3" />
+                            </filter>
+                        </defs>
+
+                        <!-- Fondo Tecnológico Sutil -->
+                        <path d="M0,0 H200 V200 H0 Z" fill="#f8fafc" />
+                        <circle cx="100" cy="100" r="80" fill="none" stroke="#e2e8f0" stroke-width="1" />
+                        <circle cx="100" cy="100" r="90" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="10,5" />
+
+                        <!-- HOMBROS / TORSO (Añadido) -->
+                        <g id="robot-body">
+                            <!-- Armadura Base Hombros -->
+                            <path d="M20,200 Q50,165 80,165 L120,165 Q150,165 180,200 V220 H20 Z" fill="url(#whiteShellGradient)" stroke="#cbd5e1" stroke-width="1" />
+                            
+                            <!-- Collarín de Conexión (Base del cuello) -->
+                            <path d="M75,165 Q100,180 125,165 V175 Q100,190 75,175 Z" fill="#cbd5e1" />
+                            
+                            <!-- Detalles de Placas (Líneas tecnológicas) -->
+                            <path d="M50,180 L60,200 M150,180 L140,200" stroke="#94a3b8" stroke-width="1" opacity="0.5" />
+                            
+                            <!-- Núcleo de Energía (Sutil en el pecho) -->
+                            <path d="M90,190 Q100,195 110,190 L108,200 Q100,205 92,200 Z" fill="#06b6d4" opacity="0.2" />
+                        </g>
+
+                        <!-- Cabeza Flotante -->
+                        <g class="head-anim">
+                            <!-- Cuello (Articulaciones - acortado para encajar en el nuevo collarín) -->
+                            <path d="M85,150 L115,150 L120,175 L80,175 Z" fill="url(#metalShadow)" />
+                            <path d="M82,155 H118 M81,165 H119" stroke="#64748b" stroke-width="1" />
+
+                            <!-- Forma Base Cabeza (Humanoide) -->
+                            <path d="M60,50 Q100,20 140,50 Q155,70 150,110 Q145,150 100,160 Q55,150 50,110 Q45,70 60,50" fill="url(#whiteShellGradient)" stroke="#cbd5e1" stroke-width="1" />
+                            
+                            <!-- "Auriculares" / Paneles Laterales (Detalle Cyan) -->
+                            <path d="M45,90 Q40,100 45,110 Q55,115 55,100 Q55,85 45,90" fill="#f1f5f9" stroke="#94a3b8" />
+                            <path d="M155,90 Q160,100 155,110 Q145,115 145,100 Q145,85 155,90" fill="#f1f5f9" stroke="#94a3b8" />
+                            <circle cx="50" cy="100" r="2" fill="#06b6d4" />
+                            <circle cx="150" cy="100" r="2" fill="#06b6d4" />
+
+                            <!-- Frente / Panel Superior (Vidrio sutil) -->
+                            <path d="M65,55 Q100,35 135,55 Q130,70 100,72 Q70,70 65,55" fill="#f1f5f9" opacity="0.5" />
+
+                            <!-- Ojos (Almendrados, Estilo Humanoide Digital) -->
+                            <g class="robot-eye">
+                                <!-- Cuenca Izquierda -->
+                                <path d="M65,95 Q80,85 95,95 Q80,105 65,95" fill="#1e293b" />
+                                <!-- Iris Izquierdo -->
+                                <circle cx="80" cy="95" r="5" fill="#06b6d4" />
+                                <circle cx="80" cy="95" r="2" fill="#ecfeff" />
+                                
+                                <!-- Cuenca Derecha -->
+                                <path d="M105,95 Q120,85 135,95 Q120,105 105,95" fill="#1e293b" />
+                                <!-- Iris Derecho -->
+                                <circle cx="120" cy="95" r="5" fill="#06b6d4" />
+                                <circle cx="120" cy="95" r="2" fill="#ecfeff" />
+                            </g>
+
+                            <!-- Líneas Faciales (Seams) -->
+                            <path d="M60,110 Q80,120 75,140" fill="none" stroke="#cbd5e1" stroke-width="0.5" />
+                            <path d="M140,110 Q120,120 125,140" fill="none" stroke="#cbd5e1" stroke-width="0.5" />
+
+                            <!-- BOCA (Interfaz Holográfica) -->
+                            <g transform="translate(100, 135)">
+                                <!-- Fondo sutil boca -->
+                                <rect x="-20" y="-8" width="40" height="16" rx="8" fill="#f1f5f9" />
+                                
+                                <!-- Viseme: IDLE (Línea suave) -->
+                                <path id="viseme-idle" d="M-15,0 Q0,2 15,0" stroke="#06b6d4" stroke-width="2" fill="none" stroke-linecap="round" />
+
+                                <!-- Viseme: A (Apertura grande) -->
+                                <path id="viseme-a" d="M-12,-2 Q0,8 12,-2 Q0,-6 -12,-2 Z" stroke="#06b6d4" stroke-width="1.5" fill="rgba(6,182,212,0.2)" class="hidden" />
+
+                                <!-- Viseme: E (Estrecha) -->
+                                <path id="viseme-e" d="M-15,-1 Q0,3 15,-1 Q0,-3 -15,-1 Z" stroke="#06b6d4" stroke-width="1.5" fill="rgba(6,182,212,0.2)" class="hidden" />
+
+                                <!-- Viseme: O (Circular) -->
+                                <circle id="viseme-o" cx="0" cy="0" r="5" stroke="#06b6d4" stroke-width="1.5" fill="rgba(6,182,212,0.2)" class="hidden" />
+
+                                <!-- Viseme: M (Cerrada) -->
+                                <path id="viseme-m" d="M-12,0 L12,0" stroke="#06b6d4" stroke-width="2" class="hidden" />
+                            </g>
+                        </g>
+                    </svg>
+
+                    <!-- Indicador de estado (Cian) -->
+                    <div class="absolute bottom-2 right-2 bg-cyan-500 w-5 h-5 rounded-full border-2 border-white z-30 animate-pulse shadow-lg shadow-cyan-500/50" title="En línea"></div>
+                </div>
+
+                <h3 class="text-lg font-bold text-gray-800 mb-1">Guía IA</h3>
+                <p class="text-xs text-gray-500 uppercase tracking-wider mb-4">Unidad de Aprendizaje</p>
+
+                <!-- Ecualizador Visual -->
+                <div id="equalizer" class="h-8 flex items-end justify-center gap-1 mb-4 opacity-50">
+                    <div class="equalizer-bar"></div>
+                    <div class="equalizer-bar"></div>
+                    <div class="equalizer-bar"></div>
+                    <div class="equalizer-bar"></div>
+                    <div class="equalizer-bar"></div>
+                </div>
+
+                <!-- Controles TTS -->
+                <div class="w-full space-y-3">
+                    <select id="voice-select" class="w-full text-xs p-2 rounded border border-gray-200 bg-gray-50 text-gray-700 focus:ring-2 focus:ring-accent outline-none">
+                        <option value="">Cargando voces...</option>
+                    </select>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="tts-summary-btn" class="w-full bg-accent hover:bg-primary text-white font-semibold py-2 px-2 rounded-lg shadow-md transition-transform transform hover:scale-105 flex items-center justify-center gap-1 group text-xs sm:text-sm">
+                            <i data-lucide="play-circle" class="w-4 h-4 group-hover:fill-current"></i>
+                            <span>Resumen</span>
+                        </button>
+                        
+                        <button id="tts-full-btn" class="w-full bg-white text-accent border border-accent hover:bg-orange-50 font-semibold py-2 px-2 rounded-lg shadow-sm transition-transform transform hover:scale-105 flex items-center justify-center gap-1 group text-xs sm:text-sm">
+                            <i data-lucide="book-open" class="w-4 h-4"></i>
+                            <span>Lectura</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-6 text-left w-full bg-primaryLight p-3 rounded-lg border border-orange-100">
+                    <p class="text-xs text-orange-800 italic leading-tight">
+                        <i data-lucide="info" class="w-3 h-3 inline mr-1"></i>
+                        Usa "Resumen" para ideas clave o "Lectura" para escuchar todo el contenido.
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ÁREA DE CONTENIDO -->
+        <section id="content-area" class="w-full lg:w-3/4">
+            <!-- El contenido se inyecta aquí vía JS -->
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-800 text-gray-400 py-6 mt-auto text-center text-sm border-t-4 border-primary">
+        <p>&copy; 2024 Recurso Educativo Digital | Basado en "The Digital Scholar as Networker" de Miné de Klerk.</p>
+    </footer>
+
+</div>
+
+<!-- DATA SCRIPT (Contenido del OVA) -->
+<script>
+    // Estructura de datos del contenido
+    const ovaContent = {
+        'inicio': {
+            id: 'inicio',
+            title: 'Inicio',
+            icon: 'home',
+            ttsText: "Bienvenidos al módulo sobre el Académico Digital como Networker. En la era actual, la erudición trasciende la publicación estática; se trata de una práctica viva, conectada y relacional. Este recurso explorará cómo las tecnologías digitales transforman no solo lo que hacemos como académicos, sino quiénes somos. Navegaremos a través de la teoría de redes, mapas conceptuales de entornos personales de aprendizaje y los factores clave para construir una identidad digital robusta. Prepárate para repensar el 'networking' no como una tarea administrativa, sino como el núcleo de la academia moderna.",
+            html: `
+                <div class="space-y-6 animate-fade-in">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                        <div class="bg-gradient-to-r from-primary to-accent p-8 text-white">
+                            <h1 class="text-3xl font-bold mb-2">El Académico Digital como "Networker"</h1>
+                            <p class="text-orange-100 text-lg">Repensando por qué y cómo establecemos redes en la educación superior.</p>
+                        </div>
+                        <div class="p-8">
+                            <p class="text-gray-600 text-lg leading-relaxed mb-6">
+                                La educación superior está experimentando una transformación radical impulsada por la conectividad digital. 
+                                Tradicionalmente, el éxito académico se medía por la producción individual y el aislamiento intelectual. 
+                                Hoy, emergen nuevas formas de práctica académica ("Networked Participatory Scholarship") donde el valor reside 
+                                en la capacidad de conectar, compartir y colaborar en redes abiertas.
+                            </p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8 mb-8">
+                                <div class="bg-primaryLight p-6 rounded-lg border-l-4 border-primary">
+                                    <h3 class="font-bold text-primaryDark flex items-center gap-2 mb-2">
+                                        <i data-lucide="zap" class="w-5 h-5"></i> El Reto Actual
+                                    </h3>
+                                    <p class="text-sm text-gray-700">
+                                        Superar la visión instrumental del "networking" (intercambio de tarjetas o favores) para abrazar 
+                                        una visión relacional donde las redes son espacios de aprendizaje, apoyo emocional y construcción de identidad.
+                                    </p>
+                                </div>
+                                <div class="bg-blue-50 p-6 rounded-lg border-l-4 border-blue-500">
+                                    <h3 class="font-bold text-blue-800 flex items-center gap-2 mb-2">
+                                        <i data-lucide="target" class="w-5 h-5"></i> Objetivo del Módulo
+                                    </h3>
+                                    <p class="text-sm text-gray-700">
+                                        Analizar las implicaciones teóricas y prácticas de convertirse en un "erudito en red", 
+                                        entendiendo cómo las herramientas digitales (Twitter, ResearchGate, Blogs) actúan como nodos de un ecosistema vivo.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Profundización Académica -->
+                            <div class="border-t border-gray-200 pt-6 mt-6">
+                                <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                                    <i data-lucide="book-open" class="text-accent"></i> Contextualización y Resistencia
+                                </h3>
+                                <div class="space-y-4 text-gray-600 text-justify leading-relaxed">
+                                    <p>
+                                        La transición hacia el "académico en red" no es simplemente una cuestión de adoptar nuevas herramientas tecnológicas, sino que representa un cambio fundamental en la ontología misma del ser académico. En el modelo tradicional, el conocimiento se generaba a menudo en silos aislados, protegidos por las barreras físicas e institucionales de la universidad. Sin embargo, la ubicuidad de la web social ha erosionado estos muros, permitiendo que el discurso académico fluya libremente hacia y desde la sociedad. Este fenómeno desafía la noción del experto solitario y propone un modelo donde la autoridad se construye a través de la participación activa y visible. Al embarcarnos en este viaje digital, debemos reconocer que nuestra presencia en línea actúa como una extensión de nuestra identidad profesional, influyendo en cómo somos percibidos y, crucialmente, en cómo podemos influir en nuestras disciplinas más allá de las publicaciones revisadas por pares.
+                                    </p>
+                                    <p>
+                                        A menudo existe una resistencia natural entre los académicos a involucrarse en el "networking", percibiéndolo erróneamente como una actividad de autopromoción superficial o comercialización del yo. No obstante, el documento base sugiere reformular esta resistencia examinando la práctica desde una lente de "reputación" y "presencia" en lugar de "marca". La identidad digital no se trata de vender un producto, sino de curar una narrativa coherente sobre quiénes somos como investigadores y educadores. En un entorno saturado de información, la falta de una huella digital gestionada intencionalmente puede resultar en una invisibilidad profesional perjudicial. Por tanto, este módulo busca empoderar al académico para que tome las riendas de su identidad digital, transformando la ansiedad por la exposición en una estrategia deliberada de conexión y contribución intelectual que enriquece tanto al individuo como a su comunidad académica global.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `
+        },
+        'teoria': {
+            id: 'teoria',
+            title: 'Teoría',
+            icon: 'book-open',
+            ttsText: "Analicemos la teoría fundamental. Tradicionalmente, el networking se veía desde una perspectiva instrumental o utilitaria: conectar para obtener algo. Sin embargo, el texto propone una transición hacia una perspectiva relacional y de práctica social. Aquí entra el concepto de Scholarship Participativo en Red, definido por Veletsianos y Kimmons. No se trata solo de usar herramientas digitales, sino de cómo estas herramientas median nuestras prácticas académicas, permitiendo formas de mentoría horizontal, visibilidad inmediata de la investigación y la creación de capital social. Es un cambio ontológico: de 'hacer' redes a 'ser' un nodo conectado.",
+            html: `
+                <div class="space-y-8 animate-fade-in">
+                    <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                        <h2 class="text-2xl font-bold text-primary mb-6 flex items-center gap-2">
+                            <i data-lucide="git-branch" class="w-6 h-6"></i>
+                            Perspectivas del Networking: Instrumental vs. Relational
+                        </h2>
+                        
+                        <div class="prose max-w-none text-gray-600 mb-6">
+                            <p class="mb-4">
+                                Según Miné de Klerk, para comprender al académico digital, debemos contrastar dos paradigmas fundamentales 
+                                sobre cómo y por qué nos conectamos. Esta distinción es crucial para evitar el agotamiento digital y encontrar 
+                                un propósito genuino en la interacción online.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <!-- Tarjeta Instrumental -->
+                            <div class="bg-gray-50 rounded-xl p-6 border border-gray-200 hover:shadow-md transition-shadow">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="p-3 bg-gray-200 rounded-full text-gray-600">
+                                        <i data-lucide="briefcase" class="w-6 h-6"></i>
+                                    </div>
+                                    <h3 class="font-bold text-xl text-gray-800">Perspectiva Instrumental</h3>
+                                </div>
+                                <ul class="space-y-3 text-sm text-gray-600">
+                                    <li class="flex items-start gap-2">
+                                        <i data-lucide="check" class="w-4 h-4 text-gray-400 mt-1"></i>
+                                        <span><strong>Enfoque:</strong> Utilitario y transaccional.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i data-lucide="check" class="w-4 h-4 text-gray-400 mt-1"></i>
+                                        <span><strong>Objetivo:</strong> Avance profesional, citaciones, financiación.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i data-lucide="check" class="w-4 h-4 text-gray-400 mt-1"></i>
+                                        <span><strong>Sensación:</strong> A menudo se siente como "trabajo extra" o autopromoción forzada.</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- Tarjeta Relacional -->
+                            <div class="bg-orange-50 rounded-xl p-6 border border-orange-200 hover:shadow-md transition-shadow">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="p-3 bg-accent rounded-full text-white">
+                                        <i data-lucide="users" class="w-6 h-6"></i>
+                                    </div>
+                                    <h3 class="font-bold text-xl text-primaryDark">Perspectiva Relacional</h3>
+                                </div>
+                                <ul class="space-y-3 text-sm text-gray-700">
+                                    <li class="flex items-start gap-2">
+                                        <i data-lucide="check" class="w-4 h-4 text-accent mt-1"></i>
+                                        <span><strong>Enfoque:</strong> Humano, colaborativo y de apoyo mutuo.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i data-lucide="check" class="w-4 h-4 text-accent mt-1"></i>
+                                        <span><strong>Objetivo:</strong> Aprendizaje continuo, mentoría, bienestar (Well-being).</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i data-lucide="check" class="w-4 h-4 text-accent mt-1"></i>
+                                        <span><strong>Sensación:</strong> Comunidad de Práctica (CoP) y pertenencia.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 bg-blue-50 p-6 rounded-lg border-l-4 border-blue-400">
+                            <h4 class="font-bold text-blue-800 mb-2">Concepto Clave: Networked Participatory Scholarship</h4>
+                            <p class="text-sm text-blue-900">
+                                El uso de tecnologías web sociales para llevar a cabo actividades académicas (enseñanza, investigación) 
+                                de manera que los procesos y productos sean abiertos, transparentes y colaborativos. No es solo "estar en Twitter", 
+                                es usar Twitter para democratizar el conocimiento.
+                            </p>
+                        </div>
+
+                        <!-- Profundización Académica -->
+                        <div class="border-t border-gray-200 pt-6 mt-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                                <i data-lucide="search" class="text-accent"></i> Profundización Teórica: NPS y Capital Social
+                            </h3>
+                            <div class="space-y-4 text-gray-600 text-justify leading-relaxed">
+                                <p>
+                                    La teoría del <em>Networked Participatory Scholarship</em> (NPS), propuesta por Veletsianos y Kimmons, sirve como la piedra angular para entender este nuevo paradigma. NPS se define como el uso de tecnologías web sociales por parte de académicos para perseguir, compartir, reflexionar, criticar, mejorar, validar y fomentar su práctica académica. Lo revolucionario de este enfoque es que desplaza el énfasis del "producto final" (el artículo publicado) hacia el "proceso en curso". Al hacer visible el trabajo académico mientras se está desarrollando —compartiendo borradores, discutiendo metodologías en foros abiertos o blogueando sobre hallazgos preliminares—, el académico invita a una colaboración más rica y temprana. Esta transparencia no solo acelera el ritmo del descubrimiento científico, sino que también democratiza el acceso al conocimiento, permitiendo que actores no académicos participen en el diálogo, enriqueciendo así la relevancia social de la investigación universitaria.
+                                </p>
+                                <p>
+                                    Es crucial distinguir entre el capital social generado en redes y las métricas tradicionales de impacto. Mientras que la academia convencional prioriza el Factor de Impacto y el índice H, la perspectiva relacional valora la calidad y profundidad de las conexiones humanas. El capital social en este contexto se refiere a los recursos —información, apoyo emocional, oportunidades de colaboración— a los que se puede acceder a través de una red de relaciones de confianza. A diferencia de las métricas frías, el capital social es cualitativo y se basa en la reciprocidad y la buena voluntad. Un académico con alto capital social puede movilizar su red para resolver dudas complejas, difundir hallazgos rápidamente o encontrar socios para proyectos multidisciplinarios. Por ende, la teoría nos insta a valorar estas conexiones "blandas" tanto como las métricas "duras", reconociendo que en la economía digital, la confianza y la reputación son monedas de cambio vitales para el éxito sostenible.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `
+        },
+        'mapa': {
+            id: 'mapa',
+            title: 'Mapa',
+            icon: 'map',
+            ttsText: "Visualicemos la estructura del bienestar académico digital. En el centro está el Académico, el 'Self'. A su alrededor orbitan tres componentes interconectados. Primero, el Entorno Personal de Aprendizaje o PLE, que son las herramientas. Segundo, la Red Personal de Aprendizaje o PLN, que son las personas. Y tercero, las Comunidades de Práctica, donde ocurre la profundización. Observa cómo las líneas conectan estos nodos: la tecnología facilita la conexión, pero es la interacción humana la que genera el aprendizaje. Este mapa conceptual ilustra que no estamos aislados, sino inmersos en una ecología digital compleja.",
+            html: `
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 h-full overflow-y-auto">
+                    <h2 class="text-2xl font-bold text-primary mb-6 text-center">Ecosistema del Académico Digital</h2>
+                    
+                    <!-- CSS GRID CONCEPTUAL MAP -->
+                    <div class="relative w-full aspect-[16/9] bg-gray-50 rounded-xl overflow-hidden border border-gray-200 p-4">
+                        
+                        <!-- Grid Layout -->
+                        <div class="grid grid-cols-3 grid-rows-3 h-full w-full gap-4 relative z-10">
+                            
+                            <!-- Node 1: PLE -->
+                            <div class="col-start-1 row-start-1 bg-white p-4 rounded-lg shadow-md border-t-4 border-blue-400 flex flex-col justify-center items-center text-center transition-transform hover:scale-105 cursor-pointer z-20">
+                                <i data-lucide="tool" class="text-blue-500 mb-2"></i>
+                                <h4 class="font-bold text-sm text-gray-800">PLE</h4>
+                                <p class="text-[10px] text-gray-500 leading-tight">Herramientas & Fuentes<br>(Entorno Personal)</p>
+                            </div>
+
+                            <!-- Node 2: SELF (Center) -->
+                            <div class="col-start-2 row-start-2 bg-primary p-4 rounded-full shadow-xl flex flex-col justify-center items-center text-center text-white z-30 border-4 border-orange-200 animate-pulse">
+                                <i data-lucide="user" class="mb-1"></i>
+                                <h4 class="font-bold text-sm">Académico</h4>
+                                <span class="text-[10px] opacity-80">El Nodo Central</span>
+                            </div>
+
+                            <!-- Node 3: PLN -->
+                            <div class="col-start-3 row-start-1 bg-white p-4 rounded-lg shadow-md border-t-4 border-green-400 flex flex-col justify-center items-center text-center transition-transform hover:scale-105 cursor-pointer z-20">
+                                <i data-lucide="users" class="text-green-500 mb-2"></i>
+                                <h4 class="font-bold text-sm text-gray-800">PLN</h4>
+                                <p class="text-[10px] text-gray-500 leading-tight">Personas & Conexiones<br>(Red Personal)</p>
+                            </div>
+
+                            <!-- Node 4: Identity -->
+                            <div class="col-start-1 row-start-3 bg-white p-4 rounded-lg shadow-md border-t-4 border-purple-400 flex flex-col justify-center items-center text-center transition-transform hover:scale-105 cursor-pointer z-20">
+                                <i data-lucide="fingerprint" class="text-purple-500 mb-2"></i>
+                                <h4 class="font-bold text-sm text-gray-800">Identidad Digital</h4>
+                                <p class="text-[10px] text-gray-500 leading-tight">Huella & Reputación</p>
+                            </div>
+
+                            <!-- Node 5: CoP -->
+                            <div class="col-start-3 row-start-3 bg-white p-4 rounded-lg shadow-md border-t-4 border-red-400 flex flex-col justify-center items-center text-center transition-transform hover:scale-105 cursor-pointer z-20">
+                                <i data-lucide="heart-handshake" class="text-red-500 mb-2"></i>
+                                <h4 class="font-bold text-sm text-gray-800">Comunidades</h4>
+                                <p class="text-[10px] text-gray-500 leading-tight">Práctica & Pertenencia</p>
+                            </div>
+
+                        </div>
+
+                        <!-- Conectores SVG (Background) -->
+                        <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Líneas punteadas conectando el centro a las esquinas -->
+                            <line x1="50%" y1="50%" x2="16%" y2="16%" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,5" />
+                            <line x1="50%" y1="50%" x2="84%" y2="16%" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,5" />
+                            <line x1="50%" y1="50%" x2="16%" y2="84%" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,5" />
+                            <line x1="50%" y1="50%" x2="84%" y2="84%" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,5" />
+                            <!-- Círculos decorativos -->
+                            <circle cx="50%" cy="50%" r="25%" stroke="#ea580c" stroke-width="1" fill="none" opacity="0.1" />
+                        </svg>
+
+                        <div class="absolute bottom-2 left-2 bg-white/80 backdrop-blur px-2 py-1 rounded text-[10px] text-gray-500">
+                            Interacciones multidireccionales
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 text-sm text-gray-600 mb-6">
+                        <p><strong>Interpretación:</strong> El académico no es un ente aislado que produce "outputs". Es un nodo activo que filtra información (PLE), conecta con otros (PLN), construye una narrativa pública (Identidad) y profundiza en el conocimiento compartido (Comunidades).</p>
+                    </div>
+
+                    <!-- Profundización Académica -->
+                    <div class="border-t border-gray-200 pt-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <i data-lucide="share-2" class="text-accent"></i> Análisis Estructural: De PLE a CoP
+                        </h3>
+                        <div class="space-y-4 text-gray-600 text-justify leading-relaxed">
+                            <p>
+                                Al diseccionar el ecosistema del académico digital, encontramos una distinción operativa vital entre el Entorno Personal de Aprendizaje (PLE) y la Red Personal de Aprendizaje (PLN). El PLE se refiere a la colección de herramientas, artefactos, y espacios digitales que un individuo selecciona y organiza para gestionar su propio aprendizaje; es la infraestructura técnica y cognitiva. Por otro lado, la PLN es el componente humano que habita esa infraestructura: la constelación de personas, expertos y colegas con los que se interactúa. El documento subraya que un PLE robusto es inútil sin una PLN activa. Las herramientas (Twitter, Zotero, blogs) son meros conductos; el verdadero aprendizaje reside en las interacciones dinámicas que ocurren a través de ellos. Entender esta simbiosis permite al académico diseñar un entorno que no solo almacene información, sino que facilite conversaciones significativas, transformando el consumo pasivo de datos en una construcción social activa del conocimiento.
+                            </p>
+                            <p>
+                                Más allá de las conexiones laxas de una PLN, el mapa conceptual nos lleva hacia las Comunidades de Práctica (CoP). Según Wenger, una CoP no es simplemente un grupo de amigos o una red de contactos; es un grupo de personas que comparten una preocupación o una pasión por algo que hacen y aprenden a hacerlo mejor a medida que interactúan regularmente. En el entorno digital, estas comunidades pueden ser asincrónicas y distribuidas globalmente. La diferencia clave radica en el compromiso y la identidad compartida. Mientras que en una red uno puede ser un observador periférico, en una CoP se espera una participación que negocie significados y desarrolle una práctica compartida. El académico digital exitoso navega fluidamente entre redes amplias para la diversidad de ideas y comunidades profundas para el refinamiento de su práctica, utilizando la tecnología para mantener la cohesión social a pesar de la distancia física.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `
+        },
+        'factores': {
+            id: 'factores',
+            title: 'Factores',
+            icon: 'layers',
+            ttsText: "Profundicemos en los factores o dimensiones clave para ser un académico digital efectivo. El primero es la Agencia: la capacidad de tomar el control de tu propia presencia. Segundo, la Reciprocidad: en las redes digitales, debes dar para recibir; comentar, compartir y curar contenido de otros es vital. Tercero, la Apertura: estar dispuesto a compartir borradores, ideas en proceso y fallos, no solo el producto final pulido. Y finalmente, la Alfabetización Digital Crítica: entender no solo cómo usar las herramientas, sino sus implicaciones éticas y políticas. Estos pilares sostienen una práctica académica saludable.",
+            html: `
+                <div class="space-y-8 animate-fade-in">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-bold text-primary">Dimensiones del Networking Académico</h2>
+                        <p class="text-gray-500 mt-2">Los pilares que sostienen una práctica digital efectiva y ética.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <!-- Factor 1 -->
+                        <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-primary hover:bg-orange-50 transition-colors">
+                            <div class="flex justify-between items-start mb-3">
+                                <h3 class="font-bold text-lg text-gray-800">1. Agencia (Agency)</h3>
+                                <i data-lucide="anchor" class="text-accent w-6 h-6"></i>
+                            </div>
+                            <p class="text-sm text-gray-600 leading-relaxed">
+                                No ser un consumidor pasivo de tecnología. El académico debe tener la capacidad de elegir intencionalmente 
+                                qué plataformas usar, cuándo desconectarse y cómo moldear su propia narrativa digital.
+                            </p>
+                        </div>
+
+                        <!-- Factor 2 -->
+                        <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-green-500 hover:bg-green-50 transition-colors">
+                            <div class="flex justify-between items-start mb-3">
+                                <h3 class="font-bold text-lg text-gray-800">2. Reciprocidad</h3>
+                                <i data-lucide="refresh-cw" class="text-green-500 w-6 h-6"></i>
+                            </div>
+                            <p class="text-sm text-gray-600 leading-relaxed">
+                                El "capital social" se construye mediante el intercambio. No basta con publicar tus papers; 
+                                implica comentar el trabajo de colegas, compartir recursos útiles y validar a otros en la red (Like, RT, Cite).
+                            </p>
+                        </div>
+
+                        <!-- Factor 3 -->
+                        <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-blue-500 hover:bg-blue-50 transition-colors">
+                            <div class="flex justify-between items-start mb-3">
+                                <h3 class="font-bold text-lg text-gray-800">3. Apertura (Openness)</h3>
+                                <i data-lucide="unlock" class="text-blue-500 w-6 h-6"></i>
+                            </div>
+                            <p class="text-sm text-gray-600 leading-relaxed">
+                                Ir más allá del "Open Access". Implica hacer visibles los procesos de pensamiento, compartir datos crudos, 
+                                o discutir ideas en fases tempranas. Es vulnerabilidad estratégica que invita a la colaboración.
+                            </p>
+                        </div>
+
+                        <!-- Factor 4 -->
+                        <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-purple-500 hover:bg-purple-50 transition-colors">
+                            <div class="flex justify-between items-start mb-3">
+                                <h3 class="font-bold text-lg text-gray-800">4. Alfabetización Crítica</h3>
+                                <i data-lucide="eye" class="text-purple-500 w-6 h-6"></i>
+                            </div>
+                            <p class="text-sm text-gray-600 leading-relaxed">
+                                Entender los algoritmos. Saber que las plataformas comerciales no son neutrales y que nuestros datos 
+                                son monetizados. Navegar la red con consciencia de las dinámicas de poder y privilegio.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Profundización Académica -->
+                    <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <i data-lucide="shield" class="text-accent"></i> Dimensión Crítica: Agencia y Poder
+                        </h3>
+                        <div class="space-y-4 text-gray-600 text-justify leading-relaxed">
+                            <p>
+                                La dimensión de <em>Agencia</em> es fundamental para evitar que la tecnología dicte nuestra identidad profesional. En un mundo donde los algoritmos curan lo que vemos y cómo somos vistos, ejercer agencia significa tomar decisiones conscientes sobre nuestra visibilidad. Esto implica no solo decidir qué plataformas habitar, sino también establecer límites claros sobre qué aspectos de nuestra vida personal y profesional compartimos. La identidad digital no es un fenómeno estático; es un "performance" continuo y negociado. Sin una agencia fuerte, corremos el riesgo de sufrir una fragmentación de la identidad o de ser definidos por etiquetas externas. Por tanto, el desarrollo profesional debe incluir la capacitación en la gestión estratégica de esta identidad, permitiendo al académico proyectar una imagen auténtica que se alinee con sus valores pedagógicos y de investigación, resistiendo las presiones de la "cultura de la celebridad" académica.
+                            </p>
+                            <p>
+                                Finalmente, la <em>Alfabetización Digital Crítica</em> es el factor que nos permite cuestionar las estructuras de poder subyacentes en las redes que habitamos. Las plataformas académicas y sociales no son terrenos neutrales; están imbuidas de sesgos algorítmicos, intereses comerciales y dinámicas de vigilancia. Ser un networker efectivo requiere más que destreza técnica; exige una conciencia política sobre quién tiene voz en estos espacios y quién es silenciado. Implica reconocer cómo el acceso desigual a la tecnología y las brechas lingüísticas (como el predominio del inglés) pueden perpetuar desigualdades académicas. Al cultivar esta alfabetización crítica, el académico digital no solo usa la red para su beneficio, sino que trabaja activamente para hacerla más inclusiva y ética, cuestionando, por ejemplo, los modelos de publicación depredadores o las políticas de privacidad abusivas, convirtiendo su práctica en un acto de responsabilidad cívica.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `
+        },
+        'evaluacion': {
+            id: 'evaluacion',
+            title: 'Evaluación',
+            icon: 'check-square',
+            ttsText: "Es momento de verificar lo aprendido. A continuación encontrarás tres preguntas clave sobre el contenido. Recuerda, la diferencia entre una red personal y una comunidad de práctica, la definición de scholarship participativo y la importancia de la reciprocidad. Tómate tu tiempo, el feedback será inmediato.",
+            html: `
+                <div class="max-w-2xl mx-auto space-y-8 animate-fade-in">
+                    <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+                        <div class="bg-primaryDark p-4 text-white text-center">
+                            <h2 class="font-bold text-xl">Test de Conocimientos</h2>
+                            <p class="text-sm opacity-80">Verifica tu comprensión sobre el Académico Digital</p>
+                        </div>
+                        
+                        <div class="p-6 space-y-8">
+                            <!-- Pregunta 1 -->
+                            <div class="quiz-item" id="q1">
+                                <p class="font-bold text-gray-800 mb-3">1. Según la perspectiva relacional, ¿cuál es el objetivo principal del networking?</p>
+                                <div class="space-y-2">
+                                    <button onclick="checkAnswer('q1', false)" class="w-full text-left p-3 rounded border border-gray-200 hover:bg-gray-50 transition-colors text-sm text-gray-600">A) Aumentar el índice H y las citaciones.</button>
+                                    <button onclick="checkAnswer('q1', true)" class="w-full text-left p-3 rounded border border-gray-200 hover:bg-gray-50 transition-colors text-sm text-gray-600">B) El aprendizaje continuo y el apoyo mutuo.</button>
+                                    <button onclick="checkAnswer('q1', false)" class="w-full text-left p-3 rounded border border-gray-200 hover:bg-gray-50 transition-colors text-sm text-gray-600">C) Coleccionar tarjetas de presentación.</button>
+                                </div>
+                                <div class="feedback hidden mt-2 p-3 rounded text-sm font-semibold"></div>
+                            </div>
+
+                            <!-- Pregunta 2 -->
+                            <div class="quiz-item" id="q2">
+                                <p class="font-bold text-gray-800 mb-3">2. ¿Qué significa PLE en el contexto del mapa conceptual?</p>
+                                <div class="space-y-2">
+                                    <button onclick="checkAnswer('q2', true)" class="w-full text-left p-3 rounded border border-gray-200 hover:bg-gray-50 transition-colors text-sm text-gray-600">A) Personal Learning Environment (Herramientas).</button>
+                                    <button onclick="checkAnswer('q2', false)" class="w-full text-left p-3 rounded border border-gray-200 hover:bg-gray-50 transition-colors text-sm text-gray-600">B) Public Lecture Engagement.</button>
+                                    <button onclick="checkAnswer('q2', false)" class="w-full text-left p-3 rounded border border-gray-200 hover:bg-gray-50 transition-colors text-sm text-gray-600">C) Professional Law Enforcement.</button>
+                                </div>
+                                <div class="feedback hidden mt-2 p-3 rounded text-sm font-semibold"></div>
+                            </div>
+
+                            <!-- Pregunta 3 -->
+                            <div class="quiz-item" id="q3">
+                                <p class="font-bold text-gray-800 mb-3">3. ¿Qué factor implica "dar para recibir" en las redes digitales?</p>
+                                <div class="space-y-2">
+                                    <button onclick="checkAnswer('q3', false)" class="w-full text-left p-3 rounded border border-gray-200 hover:bg-gray-50 transition-colors text-sm text-gray-600">A) Agencia.</button>
+                                    <button onclick="checkAnswer('q3', false)" class="w-full text-left p-3 rounded border border-gray-200 hover:bg-gray-50 transition-colors text-sm text-gray-600">B) Privacidad.</button>
+                                    <button onclick="checkAnswer('q3', true)" class="w-full text-left p-3 rounded border border-gray-200 hover:bg-gray-50 transition-colors text-sm text-gray-600">C) Reciprocidad.</button>
+                                </div>
+                                <div class="feedback hidden mt-2 p-3 rounded text-sm font-semibold"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profundización Académica -->
+                    <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <i data-lucide="award" class="text-accent"></i> Retroalimentación y Metacognición
+                        </h3>
+                        <div class="space-y-4 text-gray-600 text-justify leading-relaxed">
+                            <p>
+                                Aunque este test valida la comprensión conceptual inmediata, la verdadera evaluación de la competencia como "networker" académico ocurre en la práctica diaria y a largo plazo. No se trata simplemente de memorizar definiciones de reciprocidad o agencia, sino de encarnar estos principios en cada interacción digital. La evaluación auténtica en este contexto se manifiesta en la calidad de las relaciones construidas, la diversidad de la red cultivada y la capacidad para mantener diálogos constructivos en entornos a menudo polarizados. Al responder estas preguntas, invitamos al usuario a realizar una autoevaluación metacognitiva: ¿Mis prácticas actuales reflejan una búsqueda instrumental de beneficios o un compromiso relacional genuino? Este cambio de mentalidad es el indicador más fiable de madurez en la identidad digital académica.
+                            </p>
+                            <p>
+                                Además, el proceso de evaluación en redes digitales es inherentemente recursivo y social. A diferencia de un examen estático, el feedback en una Red Personal de Aprendizaje (PLN) es constante, inmediato y, a veces, brutalmente honesto. Cuando un académico comparte una idea en su red, la "evaluación" llega en forma de comentarios, críticas, citas o, peor aún, silencio. Aprender a interpretar estas señales, a filtrar el ruido y a integrar la crítica constructiva es una habilidad esencial evaluada implícitamente en el modelo de Scholarship Participativo. Por tanto, considere este breve cuestionario no como el final del aprendizaje, sino como el punto de partida para desarrollar una resiliencia intelectual que le permita navegar la evaluación continua y pública que caracteriza a la academia contemporánea en la era de la información abierta.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `
+        },
+        'reflexion': {
+            id: 'reflexion',
+            title: 'Reflexión',
+            icon: 'message-circle',
+            ttsText: "Para concluir, reflexionemos. Convertirse en un académico digital no es solo un cambio técnico, es una transformación de identidad. Nos obliga a preguntarnos: ¿Estamos usando las redes para amplificar voces o solo para el ruido? ¿Cómo equilibramos la visibilidad pública con la privacidad personal? La tecnología es el vehículo, pero la ética y la humanidad son el conductor. Te invito a definir tu propia estrategia de networking, una que sea sostenible y congruente con tus valores.",
+            html: `
+                <div class="space-y-6 animate-fade-in">
+                    <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-8 rounded-xl shadow-lg">
+                        <div class="flex items-center gap-4 mb-6">
+                            <div class="p-3 bg-white/10 rounded-full">
+                                <i data-lucide="lightbulb" class="w-8 h-8 text-yellow-400"></i>
+                            </div>
+                            <h2 class="text-2xl font-bold">Conclusiones Éticas y Prácticas</h2>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-gray-300">
+                            <div>
+                                <h3 class="text-white font-bold text-lg mb-3 border-b border-gray-600 pb-2">El Dilema de la Visibilidad</h3>
+                                <p class="leading-relaxed mb-4">
+                                    Ser un académico en red conlleva el riesgo de la sobreexposición. La línea entre lo profesional 
+                                    y lo personal se difumina. La reflexión ética nos exige proteger nuestra privacidad y la de nuestros 
+                                    estudiantes mientras participamos en espacios públicos.
+                                </p>
+                            </div>
+                            <div>
+                                <h3 class="text-white font-bold text-lg mb-3 border-b border-gray-600 pb-2">De la Conexión a la Acción</h3>
+                                <p class="leading-relaxed mb-4">
+                                    Las redes no son el fin, son el medio. Una PLN (Red Personal de Aprendizaje) exitosa debe traducirse 
+                                    en mejoras tangibles en nuestra docencia, en investigaciones más inclusivas y en un impacto social 
+                                    real más allá de la torre de marfil.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 bg-white/5 p-6 rounded-lg border border-white/10 text-center italic mb-6">
+                            "El académico digital no es aquel que usa más tecnología, sino aquel que entiende las implicaciones culturales de vivir y trabajar en una sociedad en red."
+                        </div>
+
+                        <!-- Profundización Académica -->
+                        <div class="border-t border-gray-600 pt-6">
+                            <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                                <i data-lucide="heart" class="text-accent"></i> Bienestar y Ética Futura
+                            </h3>
+                            <div class="space-y-4 text-gray-300 text-justify leading-relaxed">
+                                <p>
+                                    Una reflexión final crítica aborda el bienestar del académico en un entorno "siempre conectado". La disolución de las fronteras espaciales y temporales que facilitan las redes digitales trae consigo el riesgo tangible del agotamiento o <em>burnout</em>. La presión implícita para estar constantemente visible, responder en tiempo real y mantener una presencia activa puede ser abrumadora. El documento sugiere que el <em>self-care</em> (autocuidado) debe ser considerado una competencia digital esencial. Esto implica la capacidad de desconectarse sin culpa, de establecer "santuarios" libres de tecnología y de priorizar la calidad de las interacciones sobre la cantidad. La sostenibilidad de nuestra práctica digital depende de nuestra habilidad para gestionar nuestra atención, que es, en última instancia, el recurso más finito y valioso que poseemos en la economía del conocimiento.
+                                </p>
+                                <p>
+                                    Mirando hacia el futuro, la ética del académico digital se convertirá en el faro que guíe la evolución de la educación superior. A medida que la inteligencia artificial y los algoritmos predictivos jueguen roles más grandes en cómo descubrimos y conectamos con el conocimiento, la dimensión humana de la ética —la empatía, la integridad y la responsabilidad social— será lo que distinga al verdadero erudito. Debemos preguntarnos constantemente: ¿Nuestras redes excluyen involuntariamente a voces marginadas? ¿Estamos contribuyendo a la "cámara de eco" o fomentando la diversidad cognitiva? La conclusión última es que ser un académico digital es un ejercicio profundamente moral. Nuestra huella digital es nuestro legado; asegurémonos de que este legado refleje no solo inteligencia, sino también sabiduría, compasión y un compromiso inquebrantable con el bien común.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `
+        }
+    };
+
+    // --- VARIABLES DE ESTADO ---
+    let currentSection = 'inicio';
+    let voices = [];
+    let isSpeaking = false;
+    let currentAudioType = null;
+    let mouthInterval = null;
+    let blinkInterval = null;
+    const synth = window.speechSynthesis;
+
+    // IDs de visemas (formas de boca robótica)
+    const visemes = ['viseme-idle', 'viseme-a', 'viseme-e', 'viseme-o', 'viseme-m'];
+
+    // --- FUNCIONES DOM ---
+    document.addEventListener('DOMContentLoaded', () => {
+        // Inicializar Iconos
+        lucide.createIcons();
+        
+        // Renderizar Menú
+        renderMenu();
+        
+        // Cargar primera sección
+        loadSection('inicio');
+        
+        // Setup Voz
+        loadVoices();
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        // Listeners
+        document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
+        document.getElementById('tts-summary-btn').addEventListener('click', () => toggleAudio('summary'));
+        document.getElementById('tts-full-btn').addEventListener('click', () => toggleAudio('full'));
+    });
+
+    function renderMenu() {
+        const desktopNav = document.getElementById('desktop-menu');
+        const mobileNav = document.getElementById('mobile-menu-items');
+        
+        Object.values(ovaContent).forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = `nav-btn px-4 py-2 rounded-md text-sm font-medium focus:outline-none flex items-center gap-2 ${currentSection === item.id ? 'bg-white text-primary shadow-lg font-bold' : 'text-orange-100 hover:bg-primaryDark hover:text-white'}`;
+            btn.onclick = () => loadSection(item.id);
+            btn.innerHTML = `<i data-lucide="${item.icon}" class="w-4 h-4"></i> ${item.title}`;
+            desktopNav.appendChild(btn);
+
+            const mobBtn = document.createElement('a');
+            mobBtn.className = "block px-3 py-2 rounded-md text-base font-medium text-white hover:bg-primary hover:text-white cursor-pointer flex items-center gap-2";
+            mobBtn.onclick = () => { loadSection(item.id); toggleMobileMenu(); };
+            mobBtn.innerHTML = `<i data-lucide="${item.icon}" class="w-4 h-4"></i> ${item.title}`;
+            mobileNav.appendChild(mobBtn);
+        });
+        lucide.createIcons();
+    }
+
+    function loadSection(sectionId) {
+        stopAudio();
+        currentSection = sectionId;
+        const contentDiv = document.getElementById('content-area');
+        contentDiv.innerHTML = ovaContent[sectionId].html;
+        lucide.createIcons();
+        updateNavStyles();
+    }
+
+    function updateNavStyles() {
+        const desktopBtns = document.getElementById('desktop-menu').children;
+        const keys = Object.keys(ovaContent);
+        Array.from(desktopBtns).forEach((btn, index) => {
+            if (keys[index] === currentSection) {
+                btn.className = 'nav-btn px-4 py-2 rounded-md text-sm font-bold shadow-lg focus:outline-none flex items-center gap-2 bg-white text-primary';
+            } else {
+                btn.className = 'nav-btn px-4 py-2 rounded-md text-sm font-medium focus:outline-none flex items-center gap-2 text-orange-100 hover:bg-primaryDark hover:text-white border border-transparent hover:border-white/20';
+            }
+        });
+    }
+
+    function toggleMobileMenu() {
+        document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // --- ANIMACIONES DEL AVATAR (LIPSYNC ESTOCÁSTICO) ---
+
+    // 2. Motor de Visemas (Habla)
+    function setMouthShape(shapeId) {
+        // Ocultar todos
+        visemes.forEach(id => {
+            const el = document.getElementById(id);
+            if(el) el.classList.add('hidden');
+        });
+        // Mostrar el seleccionado
+        const target = document.getElementById(shapeId);
+        if(target) target.classList.remove('hidden');
+    }
+
+    function animateMouthLoop() {
+        if (!isSpeaking) {
+            setMouthShape('viseme-idle');
+            return;
+        }
+
+        // Selección Estocástica de Visemas: Simula el habla cambiando formas rápidamente
+        // Probabilidades ponderadas para mayor realismo
+        const rand = Math.random();
+        let nextShape = 'viseme-idle';
+
+        if (rand < 0.1) nextShape = 'viseme-m';      // Pausa/Cierre
+        else if (rand < 0.4) nextShape = 'viseme-e'; // Vocal cerrada
+        else if (rand < 0.7) nextShape = 'viseme-a'; // Vocal abierta (más común)
+        else nextShape = 'viseme-o';                 // Vocal redonda
+
+        setMouthShape(nextShape);
+
+        // Loop con velocidad variable (similar al ritmo del habla humana 100-200ms)
+        const nextTick = 100 + Math.random() * 150;
+        mouthInterval = setTimeout(animateMouthLoop, nextTick);
+    }
+
+    // --- LÓGICA TTS ---
+    function loadVoices() {
+        voices = synth.getVoices().filter(voice => voice.lang.startsWith('es'));
+        voices.sort((a, b) => (a.name.includes('Google') ? -1 : 1));
+        
+        const voiceSelect = document.getElementById('voice-select');
+        voiceSelect.innerHTML = '';
+        voices.slice(0, 2).forEach((voice, index) => {
+            const option = document.createElement('option');
+            option.textContent = `${voice.name} (${voice.lang})`;
+            option.value = index;
+            voiceSelect.appendChild(option);
+        });
+        if (voices.length === 0) {
+            voiceSelect.appendChild(new Option("Voz por defecto", ""));
+        }
+    }
+
+    function stopAudio() {
+        if (synth.speaking) synth.cancel();
+        isSpeaking = false;
+        currentAudioType = null;
+        clearTimeout(mouthInterval);
+        updateAvatarState(false);
+        setMouthShape('viseme-idle'); // Reset boca
+
+        document.getElementById('tts-summary-btn').innerHTML = '<i data-lucide="play-circle" class="w-4 h-4 group-hover:fill-current"></i> <span>Resumen</span>';
+        document.getElementById('tts-full-btn').innerHTML = '<i data-lucide="book-open" class="w-4 h-4"></i> <span>Lectura</span>';
+        lucide.createIcons();
+    }
+
+    function toggleAudio(type) {
+        if (isSpeaking) {
+            if (currentAudioType === type) { stopAudio(); return; }
+            stopAudio();
+        }
+
+        let textToRead = type === 'summary' ? ovaContent[currentSection].ttsText : document.getElementById('content-area').innerText;
+        if (!textToRead) return;
+
+        const utterance = new SpeechSynthesisUtterance(textToRead);
+        const voiceIndex = document.getElementById('voice-select').value || 0;
+        if (voices.length > 0) {
+            utterance.voice = voices[voiceIndex];
+            utterance.rate = utterance.voice.name === 'Google español de Estados Unidos' ? 1.2 : 1.0;
+        }
+
+        // EVENTOS DE SINCRONIZACIÓN
+        utterance.onstart = () => {
+            isSpeaking = true;
+            currentAudioType = type;
+            updateAvatarState(true);
+            animateMouthLoop(); // Iniciar animación de boca
+
+            if (type === 'summary') {
+                document.getElementById('tts-summary-btn').innerHTML = '<i data-lucide="square" class="w-4 h-4 fill-current"></i> <span>Detener</span>';
+            } else {
+                document.getElementById('tts-full-btn').innerHTML = '<i data-lucide="square" class="w-4 h-4 fill-current"></i> <span>Detener</span>';
+            }
+            lucide.createIcons();
+        };
+
+        // Forzar cambio de boca en cada palabra para mejorar sync
+        utterance.onboundary = (event) => {
+            if (event.name === 'word') {
+                // Abrir boca inmediatamente al inicio de palabra
+                setMouthShape('viseme-a'); 
+            }
+        };
+
+        utterance.onend = stopAudio;
+        synth.speak(utterance);
+    }
+
+    function updateAvatarState(active) {
+        const ring = document.getElementById('avatar-ring');
+        const eq = document.getElementById('equalizer');
+        if (active) {
+            ring.classList.add('pulse-ring');
+            eq.classList.add('eq-anim');
+            eq.classList.remove('opacity-50');
+        } else {
+            ring.classList.remove('pulse-ring');
+            eq.classList.remove('eq-anim');
+            eq.classList.add('opacity-50');
+        }
+    }
+
+    window.checkAnswer = function(qId, isCorrect) {
+        const container = document.getElementById(qId);
+        const feedback = container.querySelector('.feedback');
+        container.querySelectorAll('button').forEach(btn => {
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+        });
+        feedback.classList.remove('hidden');
+        if (isCorrect) {
+            feedback.classList.add('bg-green-100', 'text-green-800');
+            feedback.innerHTML = '<i data-lucide="check-circle" class="inline w-4 h-4 mr-1"></i> ¡Correcto!';
+        } else {
+            feedback.classList.add('bg-red-100', 'text-red-800');
+            feedback.innerHTML = '<i data-lucide="x-circle" class="inline w-4 h-4 mr-1"></i> Incorrecto.';
+        }
+        lucide.createIcons();
+    }
+</script>
+
+</body>
+</html>
+
